@@ -1,0 +1,26 @@
+
+name: Balatro Landscape Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download Mobile Maker
+        uses: actions/checkout@v4
+        with:
+          repository: blake502/balatro-mobile-maker
+          path: builder
+
+      - name: Check source project
+        shell: pwsh
+        run: |
+          Get-ChildItem builder -Recurse
+          Get-Content builder/balatro-mobile-maker.sln
+          
