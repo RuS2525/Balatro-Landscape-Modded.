@@ -1,9 +1,8 @@
+name: Build Balatro Landscape APK
 
-      - name: Build Android APK
-        shell: pwsh
-        run: |
-          Set-Location builder
-          dotnet run --project balatro-mobile-builder/balatro-mobile-builder.csproj -- -s android -p landscape -o balatro.ap
+on:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
@@ -27,7 +26,7 @@ jobs:
       - name: Build Android APK
         shell: pwsh
         run: |
-          dotnet run --project builder/balatro-mobile-builder/balatro-mobile-builder.csproj -- -s android -p landscape -o balatro.apk
+          dotnet run --project builder/balatro-mobile-builder/balatro-mobile-builder.csproj -- ТВОИ_АРГУМЕНТЫ
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
