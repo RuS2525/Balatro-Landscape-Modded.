@@ -14,17 +14,14 @@ jobs:
           repository: LoreanXavier/balatro-portrait-mobile
           path: builder
 
-      - name: Show builder options
-        if: always()
+      - name: Patch builder to landscape
         run: |
-          echo "=== FILES ==="
-          ls -la builder
-          echo "=== HELP ==="
           cd builder
-          python3 build.py --help || true
-          cd ..
-          echo "=== ORIENTATION MENTIONS ==="
-          grep -rniE "landscape|orientation" builder --include=*.py --include=*.md --include=*.xml --include=*.json --include=*.lua --include=*.txt | head -60 || true
+          sed -i 's/android:screenOrientation="portrait"/android:screenOrientation="sensorLandscape"/' build.py
+          sed -i 's/^\(\s*\)_patch_sdl_portrait_orientation(apk_out)\s*$/\1pass/' build.py
+          echo "=== CHECK ==="
+          grep -n "screenOrientation" build.py
+          grep -n "_patch_sdl_portrait_orientation\|^\s*pass$" build.py | head -20
 
       - name: Download Balatro.exe
         env:
@@ -48,4 +45,4 @@ jobs:
         with:
           name: Balatro-Steamodded-APK
           path: builder/**/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
