@@ -28,9 +28,18 @@ jobs:
         run: |
           dotnet run --project builder/balatro-mobile-builder/balatro-mobile-builder.csproj -p:SignAssembly=false -- -s android -p commonfixes shaderfixes fpscap landscape highdpi crtdisable
 
+      - name: Show build output
+        if: always()
+        shell: pwsh
+        run: |
+          Write-Host "=== APK files ==="
+          Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Include *.apk -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName $_.Length }
+          Write-Host "=== builder folder ==="
+          Get-ChildItem -Path builder -Force | ForEach-Object { Write-Host $_.Name }
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Balatro-Landscape-APK
-          path: builder/**/*.apk
+          path: "**/*.apk"
           if-no-files-found: error
