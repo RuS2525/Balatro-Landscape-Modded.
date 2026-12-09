@@ -1,49 +1,51 @@
-name: Build Balatro Landscape APK
+name: Build Balatro Steamodded APK
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Download Balatro Mobile Builder
-        shell: pwsh
+      - name: Download builder
+        uses: actions/checkout@v4
+        with:
+          repository: LoreanXavier/balatro-portrait-mobile
+          path: builder
+
+      - name: Show builder options
+        if: always()
         run: |
-          git clone --depth 1 https://github.com/INSANEMODE/balatro-mobile-builder.git builder
+          echo "=== FILES ==="
+          ls -la builder
+          echo "=== HELP ==="
+          cd builder
+          python3 build.py --help || true
+          cd ..
+          echo "=== ORIENTATION MENTIONS ==="
+          grep -rniE "landscape|orientation" builder --include=*.py --include=*.md --include=*.xml --include=*.json --include=*.lua --include=*.txt | head -60 || true
 
       - name: Download Balatro.exe
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: pwsh
         run: |
-          gh release download v1.0 `
-            --repo $env:GITHUB_REPOSITORY `
-            --pattern "Balatro.exe" `
-            --dir builder
+          gh release download v1.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Balatro.exe" \
+            --dir "$GITHUB_WORKSPACE"
 
-      - name: Build Android APK
-        shell: pwsh
+      - name: Build APK
         run: |
-          Set-Location builder
-          $args = @('run','--project','balatro-mobile-builder/balatro-mobile-builder.csproj','-p:SignAssembly=false','--','-s','android','-p','commonfixes','shaderfixes','fpscap','landscape','highdpi','crtdisable')
-          $p = Start-Process -FilePath dotnet -ArgumentList $args -WorkingDirectory (Get-Location).Path -Wait -PassThru
-          Write-Host "Exit code: $($p.ExitCode)"
-          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
-
-      - name: Show build output
-        if: always()
-        shell: pwsh
-        run: |
-          Write-Host "=== APK files ==="
-          Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Include *.apk -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName $_.Length }
-          Write-Host "=== builder folder ==="
-          Get-ChildItem -Path builder -Force | ForEach-Object { Write-Host $_.Name }
+          cd builder
+          python3 build.py \
+            --balatro "$GITHUB_WORKSPACE/Balatro.exe" \
+            --force \
+            --steamodded
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Balatro-Landscape-APK
-          path: "**/*.apk"
-          if-no-files-found: error
+          name: Balatro-Steamodded-APK
+          path: builder/**/*.apk
+          if-no-files-found: warn
