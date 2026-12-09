@@ -26,11 +26,11 @@ jobs:
       - name: Build Android APK
         shell: pwsh
         run: |
-          dotnet run --project builder/balatro-mobile-builder/balatro-mobile-builder.csproj -- ТВОИ_АРГУМЕНТЫ
+          dotnet run --project builder/balatro-mobile-builder/balatro-mobile-builder.csproj -p:SignAssembly=false -- -s android -p commonfixes shaderfixes fpscap landscape highdpi crtdisable
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Balatro-Landscape-APK
-          path: builder/balatro-mobile-builder/balatro.apk
+          path: builder/**/*.apk
           if-no-files-found: error
