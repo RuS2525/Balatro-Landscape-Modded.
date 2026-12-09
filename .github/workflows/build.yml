@@ -27,7 +27,10 @@ jobs:
         shell: pwsh
         run: |
           Set-Location builder
-          dotnet run --project balatro-mobile-builder/balatro-mobile-builder.csproj -p:SignAssembly=false -- -s android -p commonfixes shaderfixes fpscap landscape highdpi crtdisable
+          $args = @('run','--project','balatro-mobile-builder/balatro-mobile-builder.csproj','-p:SignAssembly=false','--','-s','android','-p','commonfixes','shaderfixes','fpscap','landscape','highdpi','crtdisable')
+          $p = Start-Process -FilePath dotnet -ArgumentList $args -WorkingDirectory (Get-Location).Path -Wait -PassThru
+          Write-Host "Exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
       - name: Show build output
         if: always()
@@ -35,6 +38,8 @@ jobs:
         run: |
           Write-Host "=== APK files ==="
           Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Include *.apk -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName $_.Length }
+          Write-Host "=== builder folder ==="
+          Get-ChildItem -Path builder -Force | ForEach-Object { Write-Host $_.Name }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
