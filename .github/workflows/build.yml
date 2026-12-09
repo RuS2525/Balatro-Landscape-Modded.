@@ -1,12 +1,9 @@
 
-name: Balatro Landscape Build
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
+      - name: Build Android APK
+        shell: pwsh
+        run: |
+          Set-Location builder
+          dotnet run --project balatro-mobile-builder/balatro-mobile-builder.csproj -- -s android -p landscape -o balatro.ap
 jobs:
   build:
     runs-on: windows-latest
