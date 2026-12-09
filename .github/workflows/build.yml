@@ -14,14 +14,17 @@ jobs:
           repository: LoreanXavier/balatro-portrait-mobile
           path: builder
 
-      - name: Find real_window_w
+      - name: Inspect patches
         run: |
-          echo "=== real_window_w ==="
-          grep -rn "real_window_w" builder | head -40 || true
-          echo "=== real_window_h ==="
-          grep -rn "real_window_h" builder | head -20 || true
-          echo "=== lua patch files ==="
-          find builder -name "*.lua" -o -name "*.toml" | head -40
+          cd builder
+          echo "=== portrait/main.lua.patch 895-930 ==="
+          sed -n 895,930p patches/portrait/main.lua.patch
+          echo "=== portrait-mobile/main.lua.patch 1050-1090 ==="
+          sed -n 1050,1090p patches/portrait-mobile/main.lua.patch
+          echo "=== build.py patch dirs ==="
+          grep -n "portrait-mobile\|patches/" build.py | head -40
+          echo "=== F_PORTRAIT ==="
+          grep -rn "F_PORTRAIT" patches src | head -20
 
       - name: Patch builder to landscape
         run: |
